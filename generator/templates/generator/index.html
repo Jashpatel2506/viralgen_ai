@@ -1,0 +1,157 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ViralGen AI — Multi-Modal Social Media Generator</title>
+  <meta name="description" content="Generate viral marketing copy and images with AI. Powered by Claude + Stability AI." />
+  <link rel="stylesheet" href="{% static 'generator/css/viralgen.css' %}" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ── Header ── -->
+  <header class="vg-header">
+    <div class="vg-logo">
+      <div class="vg-logo-mark">⚡</div>
+      <div class="vg-logo-text">
+        <h1>ViralGen AI</h1>
+        <span>Multi-Modal Social Generator</span>
+      </div>
+    </div>
+    <div class="vg-header-meta">
+      <div class="status-indicator">
+        <div class="status-dot"></div>
+        <span>API Live</span>
+      </div>
+      <div class="status-indicator">
+        <span>v1.0 · Django + Celery</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Main grid ── -->
+  <div class="vg-grid">
+
+    <!-- ── LEFT PANEL: Controls ── -->
+    <aside>
+      <div class="vg-card">
+        <div class="card-title">
+          <span>01</span> Campaign Brief
+        </div>
+
+        <!-- Brief input -->
+        <div class="form-group">
+          <label for="brief-input">Your Brief</label>
+          <textarea
+            id="brief-input"
+            placeholder="e.g. red running shoes for urban athletes…"
+            maxlength="500"
+          ></textarea>
+          <div class="char-counter"><span id="char-count">0</span>/500</div>
+        </div>
+
+        <!-- Platform selector -->
+        <div class="form-group">
+          <label>Platform</label>
+          <div class="platform-tabs">
+            {% for key, platform in platforms.items %}
+            <button class="platform-tab" data-platform="{{ key }}">
+              <span class="tab-emoji">{{ platform.emoji }}</span>
+              <span class="tab-name">{{ platform.name|truncatechars:9 }}</span>
+            </button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Persona selector -->
+        <div class="form-group">
+          <label>Brand Voice</label>
+          <div class="persona-grid">
+            {% for key, persona in personas.items %}
+            <div class="persona-pill" data-persona="{{ key }}">
+              <span class="pill-emoji">{{ persona.emoji }}</span>
+              <span class="pill-name">{{ persona.name }}</span>
+              <span class="pill-desc">{{ persona.description|truncatechars:55 }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Generate -->
+        <button class="btn-generate" id="generate-btn">
+          <span class="btn-text">⚡ Generate Campaign Asset</span>
+          <div class="spinner"></div>
+        </button>
+
+        <!-- API info -->
+        <div style="margin-top:16px;padding:12px;background:var(--bg-elevated);border-radius:8px;font-family:var(--font-mono);font-size:11px;color:var(--text-dim);line-height:1.7;">
+          <div style="color:var(--text-muted);margin-bottom:4px;">Stack</div>
+          🐍 Django 4.2 · Celery + Redis<br>
+          🤖 Claude claude-sonnet-4-20250514 · Stability AI SDXL<br>
+          📦 Async job queue · Prompt enhancer agent
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── RIGHT PANEL: Output ── -->
+    <main>
+
+      <!-- Job status bar -->
+      <div class="job-status-bar" id="job-status-bar">
+        <span id="job-id-display" class="job-id-tag">JOB: —</span>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <span class="status-badge pending" id="status-badge">pending</span>
+        <span style="font-size:12px;color:var(--text-muted)" id="status-text">Queued…</span>
+      </div>
+
+      <!-- Output section -->
+      <div id="output-section"></div>
+
+    </main>
+  </div>
+
+  <!-- ── History ── -->
+  <section class="history-section">
+    <div class="history-header">
+      <h2>📋 Generation History</h2>
+      <button class="btn-secondary" onclick="ViralGen.init && location.reload()">↺ Refresh</button>
+    </div>
+
+    <div class="history-table-wrap">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>Job ID</th>
+            <th>Brief</th>
+            <th>Platform</th>
+            <th>Persona</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="history-tbody"></tbody>
+      </table>
+      <div id="history-empty" style="display:none">
+        <div class="empty-state">
+          <div class="empty-icon">📂</div>
+          <p>No jobs yet. Generate your first campaign!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Toast container -->
+<div class="toast-container"></div>
+
+<script src="{% static 'generator/js/viralgen.js' %}"></script>
+</body>
+</html>
